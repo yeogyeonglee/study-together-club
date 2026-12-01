@@ -21,7 +21,7 @@ export const Route = createFileRoute("/room/$roomId")({
     ],
   }),
   validateSearch: (search: Record<string, unknown>): { theme?: RoomTheme } => {
-    const theme = parseTheme(search.theme);
+    const theme = parseTheme(search["theme"]);
     return theme ? { theme } : {};
   },
   component: RoomPage,
