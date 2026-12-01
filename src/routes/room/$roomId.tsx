@@ -10,12 +10,12 @@ import { NAME_KEY, normalizeRoomCode } from "@/lib/room/protocol";
 import { DEFAULT_THEME, parseTheme, themeKey, type RoomTheme } from "@/lib/room/theme";
 
 export const Route = createFileRoute("/room/$roomId")({
-  head: ({ params }) => ({
+  head: () => ({
     meta: [
-      { title: `함공 미니룸 #${params.roomId} · 3인 캠스터디` },
-      { name: "description", content: "친구가 함공 미니룸에 초대했어요. 웹캠 켜고 같이 공부해요!" },
-      { property: "og:title", content: `함공 미니룸 #${params.roomId}` },
-      { property: "og:description", content: "친구가 함공 미니룸에 초대했어요. 웹캠 켜고 같이 공부해요!" },
+      { title: "함공방" },
+      { name: "description", content: "친구가 함공에 초대했어요" },
+      { property: "og:title", content: "함공방" },
+      { property: "og:description", content: "친구가 함공에 초대했어요" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
