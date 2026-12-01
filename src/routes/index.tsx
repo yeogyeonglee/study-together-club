@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { BookHeart, Music, Timer, Video } from "lucide-react";
 import minimi from "@/assets/pixel-minimi.png";
 import { PixelButton } from "@/components/hamgong/PixelButton";
+import { DEFAULT_THEME, THEMES, type RoomTheme } from "@/lib/room/theme";
 import { NAME_KEY, normalizeRoomCode, randomRoomCode } from "@/lib/room/protocol";
 
 export const Route = createFileRoute("/")({
@@ -36,15 +37,16 @@ function Lobby() {
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
+  const [theme, setTheme] = useState<RoomTheme>(DEFAULT_THEME);
 
   useEffect(() => {
     setName(localStorage.getItem(NAME_KEY) ?? "");
   }, []);
 
-  const go = (room: string) => {
+  const go = (room: string, withTheme?: RoomTheme) => {
     const n = name.trim() || "익명의 공부러";
     localStorage.setItem(NAME_KEY, n);
-    navigate({ to: "/room/$roomId", params: { roomId: room } });
+    navigate({ to: "/room/$roomId", params: { roomId: room }, search: withTheme ? { theme: withTheme } : {} });
   };
 
   const join = (e: FormEvent) => {
@@ -91,7 +93,26 @@ function Lobby() {
               />
             </label>
 
-            <PixelButton tone="cy" size="lg" onClick={() => go(randomRoomCode())}>
+            <div>
+              <span className="mb-1.5 block font-display text-sm">방 테마 고르기</span>
+              <div role="radiogroup" aria-label="방 테마" className="grid grid-cols-2 gap-2">
+                {THEMES.map((t) => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={theme === t.key}
+                    onClick={() => setTheme(t.key)}
+                    className={`min-w-0 px-2 py-2 text-left pixel-border ${theme === t.key ? "bg-pink" : "bg-paper"}`}
+                  >
+                    <span className="block font-display text-sm">{theme === t.key ? "✔ " : ""}{t.label}</span>
+                    <span className="block text-[10px] text-ink-soft">{t.desc}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <PixelButton tone="cy" size="lg" onClick={() => go(randomRoomCode(), theme)}>
               ✿ 새 미니룸 만들기
             </PixelButton>
 
