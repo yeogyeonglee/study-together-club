@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { BookHeart, Music, Timer, Video } from "lucide-react";
 import minimi from "@/assets/pixel-minimi.png";
 import { PixelButton } from "@/components/hamgong/PixelButton";
-import { DEFAULT_THEME, THEMES, type RoomTheme } from "@/lib/room/theme";
+import { DEFAULT_THEME, THEMES, parseTheme, type RoomTheme } from "@/lib/room/theme";
 import { NAME_KEY, normalizeRoomCode, randomRoomCode } from "@/lib/room/protocol";
 
 export const Route = createFileRoute("/")({
@@ -51,8 +51,11 @@ function Lobby() {
 
   const join = (e: FormEvent) => {
     e.preventDefault();
-    const c = normalizeRoomCode(code.includes("/room/") ? (code.split("/room/")[1] ?? "") : code);
-    if (c) go(c);
+    const raw = code.includes("/room/") ? (code.split("/room/")[1] ?? "") : code;
+    const [path = "", query = ""] = raw.split("?");
+    const c = normalizeRoomCode(path.split("#")[0] ?? "");
+    const linkTheme = parseTheme(new URLSearchParams(query).get("theme")) ?? undefined;
+    if (c) go(c, linkTheme);
   };
 
   return (
