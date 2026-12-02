@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { BookHeart, Music, Timer, Video } from "lucide-react";
-import minimi from "@/assets/pixel-minimi.png";
+import loginBg from "@/assets/arcade-login-bg.jpg";
 import { PixelButton } from "@/components/hamgong/PixelButton";
 import { DEFAULT_THEME, THEMES, parseTheme, type RoomTheme } from "@/lib/room/theme";
 import { NAME_KEY, normalizeRoomCode, randomRoomCode } from "@/lib/room/protocol";
@@ -25,13 +24,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Lobby,
 });
-
-const FEATURES = [
-  { icon: Video, label: "미니룸 캠 3개", tone: "bg-pink" },
-  { icon: Timer, label: "같이 뽀모도로", tone: "bg-mint" },
-  { icon: BookHeart, label: "응원 방명록", tone: "bg-butter" },
-  { icon: Music, label: "같이 듣는 BGM", tone: "bg-sky" },
-];
 
 function Lobby() {
   const navigate = useNavigate();
@@ -59,87 +51,78 @@ function Lobby() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-10">
-      <div className="w-full max-w-3xl bg-binder p-3 pixel-card sm:p-5">
-        <div className="grid grid-cols-1 gap-4 bg-paper p-5 pixel-border sm:grid-cols-[1fr_1.1fr] sm:p-8">
-          <div className="flex min-w-0 flex-col items-center justify-center text-center">
-            <p className="font-tiny text-[11px] tracking-widest text-ink-soft">TODAY 3 | TOTAL 1,004</p>
-            <h1 className="mt-2 font-display text-6xl text-ink">
-              함공<span className="text-pink-deep">♥</span>
-            </h1>
-            <p className="mt-2 text-sm text-ink-soft">친구 3명이 함께 켜는 캠스터디 미니홈피</p>
-            <img
-              src={minimi}
-              alt="손 흔드는 미니미"
-              width={672}
-              height={992}
-              className="mt-4 w-28 animate-bob pixelated"
-            />
-            <div className="mt-4 grid w-full grid-cols-2 gap-2">
-              {FEATURES.map(({ icon: Icon, label, tone }) => (
-                <div key={label} className={`flex items-center gap-1.5 px-2 py-1.5 text-[11px] pixel-border ${tone}`}>
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
-                  {label}
-                </div>
+    <main className="relative flex min-h-screen flex-col items-center justify-between overflow-hidden px-4 py-6">
+      <img
+        src={loginBg}
+        alt=""
+        width={1792}
+        height={1008}
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+      />
+      <h1 className="ca-logo relative mt-4 text-6xl leading-none sm:text-7xl">함공</h1>
+
+      <div className="relative mb-4 flex w-full max-w-md items-center justify-center gap-2">
+        {THEMES.map((t, i) => (
+          <button
+            key={t.key}
+            type="button"
+            tabIndex={-1}
+            aria-hidden
+            onClick={() => setTheme(t.key)}
+            className={`hidden h-16 w-16 shrink-0 flex-col items-center justify-center rounded-full font-display text-[10px] leading-tight pixel-border sm:flex ${
+              i === 0 ? "order-first" : "order-last"
+            } ${theme === t.key ? "bg-butter" : "bg-sky"}`}
+          >
+            <span className="text-base">{i === 0 ? "1P" : "2P"}</span>
+            {t.label}
+          </button>
+        ))}
+
+        <div className="w-full max-w-xs rounded-xl bg-butter p-2 pixel-border">
+          <div className="rounded-lg bg-screen p-3 text-screen-foreground">
+            <p className="text-center font-display text-xs">방 테마 선택</p>
+            <div role="radiogroup" aria-label="방 테마" className="mt-1.5 grid grid-cols-2 gap-1.5">
+              {THEMES.map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={theme === t.key}
+                  onClick={() => setTheme(t.key)}
+                  className={`px-2 py-1 font-display text-[11px] pixel-border ${
+                    theme === t.key ? "bg-butter text-ink" : "bg-paper text-ink-soft"
+                  }`}
+                >
+                  {theme === t.key ? "● " : "○ "}
+                  {t.label}
+                </button>
               ))}
             </div>
-          </div>
-
-          <div className="flex min-w-0 flex-col justify-center gap-5 bg-muted p-4 bg-dashed-page pixel-inset sm:p-6">
-            <label className="block">
-              <span className="mb-1.5 block font-display text-sm">내 닉네임</span>
+            <p className="mt-2.5 text-center font-display text-xs text-butter">PLAYER</p>
+            <label className="mt-1 flex items-center gap-2">
+              <span className="w-14 shrink-0 font-display text-[11px]">닉네임</span>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value.slice(0, 12))}
-                placeholder="예) 도토리부자"
-                className="h-10 w-full bg-paper px-3 font-pixel text-sm text-ink placeholder:text-ink-soft focus:outline-none pixel-border"
+                onKeyDown={(e) => e.key === "Enter" && go(randomRoomCode(), theme)}
+                placeholder="도토리부자"
+                className="h-8 min-w-0 flex-1 bg-paper px-2 font-pixel text-sm text-ink placeholder:text-ink-soft focus:outline-hidden pixel-border"
               />
             </label>
-
-            <div>
-              <span className="mb-1.5 block font-display text-sm">방 테마 고르기</span>
-              <div role="radiogroup" aria-label="방 테마" className="grid grid-cols-2 gap-2">
-                {THEMES.map((t) => (
-                  <button
-                    key={t.key}
-                    type="button"
-                    role="radio"
-                    aria-checked={theme === t.key}
-                    onClick={() => setTheme(t.key)}
-                    className={`min-w-0 px-2 py-2 text-left pixel-border ${theme === t.key ? "bg-pink" : "bg-paper"}`}
-                  >
-                    <span className="block font-display text-sm">{theme === t.key ? "✔ " : ""}{t.label}</span>
-                    <span className="block text-[10px] text-ink-soft">{t.desc}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <PixelButton tone="cy" size="lg" onClick={() => go(randomRoomCode(), theme)}>
-              ✿ 새 미니룸 만들기
+            <PixelButton tone="butter" className="mt-2.5 w-full" onClick={() => go(randomRoomCode(), theme)}>
+              새 방 만들기
             </PixelButton>
-
-            <div className="flex items-center gap-2 text-[11px] text-ink-soft">
-              <span className="h-[2px] flex-1 bg-ink-soft" />
-              또는 친구 방 놀러가기
-              <span className="h-[2px] flex-1 bg-ink-soft" />
-            </div>
-
-            <form onSubmit={join} className="flex gap-2">
+            <form onSubmit={join} className="mt-2 flex gap-1.5">
               <input
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder="방 코드 또는 초대 링크"
-                className="h-10 min-w-0 flex-1 bg-paper px-3 font-pixel text-sm text-ink placeholder:text-ink-soft focus:outline-none pixel-border"
+                placeholder="방 코드 / 초대 링크"
+                className="h-8 min-w-0 flex-1 bg-paper px-2 font-pixel text-xs text-ink placeholder:text-ink-soft focus:outline-hidden pixel-border"
               />
-              <PixelButton type="submit" tone="mint" className="h-10">
+              <PixelButton type="submit" tone="mint" size="sm" className="h-8">
                 입장
               </PixelButton>
             </form>
-
-            <p className="text-[10px] leading-relaxed text-ink-soft">
-              한 방에는 최대 3명까지 들어올 수 있어요. 캠과 마이크 권한을 허용해주세요. 마이크는 처음엔 꺼져 있어요.
-            </p>
           </div>
         </div>
       </div>
